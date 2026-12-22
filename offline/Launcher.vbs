@@ -29,6 +29,11 @@ Function IniGet(path, key, dflt)
   ts.Close
 End Function
 
+' A value in local.ini (this PC only) wins over the same value in settings.ini (shared by every PC).
+Function Setting(key, dflt)
+  Setting = IniGet(here & "\local.ini", key, IniGet(settings, key, dflt))
+End Function
+
 Sub SyncFile(srcDir, dstDir, name)
   Dim s, d
   s = srcDir & "\" & name
@@ -92,9 +97,9 @@ If WScript.Arguments.Count > 0 Then arg = LCase(WScript.Arguments(0))
 If arg = "sync" Then WScript.Quit
 
 ' ---- 2. pick which version to open ----
-Dim ver, useModern, browser, w, h, Q, url, cmd
+Dim ver, useModern, browser, w, h, scale, Q, url, cmd
 Q = Chr(34)
-ver = LCase(IniGet(settings, "version", "auto"))
+ver = LCase(Setting("version", "auto"))
 useModern = False
 If ver = "modern" Then useModern = True
 If ver = "auto" Then
@@ -111,9 +116,11 @@ If useModern Then
     MsgBox "The calculator files are missing and the shared folder can't be reached." & vbCrLf & "Connect to the network and try again.", 48, "Tool Tip Calculator"
     WScript.Quit
   End If
-  w = IniGet(settings, "width", "960")
-  h = IniGet(settings, "height", "700")
+  w = Setting("width", "760")
+  h = Setting("height", "580")
+  scale = Replace(Setting("scale", ""), ",", ".")
   url = "file:///" & Replace(Replace(here & "\modern.html", "\", "/"), " ", "%20")
+  If scale <> "" Then url = url & "?scale=" & scale
   cmd = Q & browser & Q & " " & Q & "--app=" & url & Q & " --window-size=" & w & "," & h
   sh.Run cmd, 1, False
 Else

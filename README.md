@@ -17,6 +17,7 @@ Takes a V-tool angle, a cut depth and the top width of the cut, and returns the 
 
 ## Changing things
 
-- Desktop size: the `--desktop-scale` number at the top of the CSS in `index.html` (1 = full size).
+- Desktop size: the `--desktop-scale` number at the top of the CSS in `index.html` (1 = full size). To try another size without editing, add `?scale=0.9` to the address.
+- Per-PC settings for the offline package go in that PC's `local.ini`, which overrides the shared `settings.ini`.
 - After any change to `index.html` or `offline/`, run `python3 build-offline.py`, then `python3 check-parity.py`, and commit everything.
 - `offline/classic.hta` is the separate plain version for Windows XP and has its own copy of the calculator logic. Change the math in both places.

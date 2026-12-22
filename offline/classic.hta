@@ -266,11 +266,11 @@ function drawPreview() {
 }
 
 // ---- Start-up: window size and position (optional overrides live in settings.ini) ---------------
-function iniGet(key) {
+function iniRead(name, key) {
   try {
     var sh = new ActiveXObject("WScript.Shell");
     var fso = new ActiveXObject("Scripting.FileSystemObject");
-    var p = sh.ExpandEnvironmentStrings("%APPDATA%") + "\\TipCalc\\settings.ini";
+    var p = sh.ExpandEnvironmentStrings("%APPDATA%") + "\\TipCalc\\" + name;
     if (!fso.FileExists(p)) { return ""; }
     var ts = fso.OpenTextFile(p, 1, false), r = "", line, k;
     while (!ts.AtEndOfStream) {
@@ -283,6 +283,13 @@ function iniGet(key) {
     ts.Close();
     return r;
   } catch (e) { return ""; }
+}
+
+// a value in local.ini (this PC only) wins over the shared settings.ini
+function iniGet(key) {
+  var r = iniRead("local.ini", key);
+  if (r === "") { r = iniRead("settings.ini", key); }
+  return r;
 }
 
 function init() {

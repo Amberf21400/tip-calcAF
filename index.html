@@ -97,6 +97,18 @@ h1 { color: #FFFFFF; }
 }
 </style>
 <script type="text/javascript">
+// ?scale=0.8 on the address overrides the desktop size (the offline launcher passes this from its settings).
+(function () {
+  try {
+    var m = /[?&]scale=([0-9.]+)/.exec(window.location.search || ""), v;
+    if (m) {
+      v = parseFloat(m[1]);
+      if (v >= 0.3 && v <= 2) { document.documentElement.style.setProperty("--desktop-scale", String(v)); }
+    }
+  } catch (e) { }
+})();
+</script>
+<script type="text/javascript">
 // Plain ES3-style JavaScript so it runs in old browsers (IE6+) up to modern ones.
 
 var mode = "included";   // "included" = full V angle, "half" = half angle

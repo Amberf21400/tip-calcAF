@@ -23,6 +23,16 @@ Replace modern.html and/or classic.hta in this folder. Each PC updates the next 
 Give normal users read-only access to this folder, and keep write access to one or two people:
 anything saved here runs on every PC that launches it.
 
+DIFFERENT SETTINGS ON ONE PC (screen size, scale)
+settings.ini on this share holds the defaults for every PC. To change something on just one PC, open
+%APPDATA%\TipCalc\local.ini on that PC (Setup creates it with the options listed and commented out),
+remove the semicolon in front of a line, and set a value. Anything in local.ini wins over settings.ini,
+and local.ini is never overwritten by updates. Options:
+  width, height                  window size of the modern version, in pixels
+  scale                          modern version only: 1 = full size, 0.75 = three quarters
+  classic_width, classic_height  window size of the classic version
+  version                        auto, modern or classic
+
 IF WINDOWS BLOCKS THE FILES
 Files that came from the internet or an email can be blocked. Right-click the file (or the zip), choose
 Properties, and tick Unblock before extracting.

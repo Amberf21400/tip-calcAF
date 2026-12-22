@@ -43,6 +43,20 @@ ts.WriteLine "[share]"
 ts.WriteLine "path=" & here
 ts.Close
 
+' per-PC overrides: created once, never overwritten
+If Not fso.FileExists(localDir & "\local.ini") Then
+  Set ts = fso.CreateTextFile(localDir & "\local.ini", True)
+  ts.WriteLine "; Settings for THIS PC only. Anything set here wins over the shared settings.ini."
+  ts.WriteLine "; Remove the semicolon in front of a line to use it."
+  ts.WriteLine ";width=760"
+  ts.WriteLine ";height=580"
+  ts.WriteLine ";scale=0.75"
+  ts.WriteLine ";classic_width=920"
+  ts.WriteLine ";classic_height=700"
+  ts.WriteLine ";version=auto"
+  ts.Close
+End If
+
 ' first update, so the files are here before the first launch
 sh.Run "wscript.exe " & Q & localDir & "\Launcher.vbs" & Q & " sync", 0, True
 
