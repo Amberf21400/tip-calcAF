@@ -288,7 +288,8 @@ function iniRead(name, key) {
 // a value in local.ini (this PC only) wins over the shared settings.ini
 function iniGet(key) {
   var r = iniRead("local.ini", key);
-  if (r === "") { r = iniRead("settings.ini", key); }
+  if (r === "" || r.toLowerCase() === "auto") { r = iniRead("settings.ini", key); }
+  if (r.toLowerCase() === "auto") { r = ""; }
   return r;
 }
 

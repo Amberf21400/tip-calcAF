@@ -30,8 +30,13 @@ Function IniGet(path, key, dflt)
 End Function
 
 ' A value in local.ini (this PC only) wins over the same value in settings.ini (shared by every PC).
+' "auto" (or nothing) in local.ini means: use the shared setting. "auto" in settings.ini means: built-in default.
 Function Setting(key, dflt)
-  Setting = IniGet(here & "\local.ini", key, IniGet(settings, key, dflt))
+  Dim v
+  v = IniGet(here & "\local.ini", key, "")
+  If v = "" Or LCase(v) = "auto" Then v = IniGet(settings, key, dflt)
+  If LCase(v) = "auto" Then v = dflt
+  Setting = v
 End Function
 
 Sub SyncFile(srcDir, dstDir, name)

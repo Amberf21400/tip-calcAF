@@ -46,14 +46,14 @@ ts.Close
 ' per-PC overrides: created once, never overwritten
 If Not fso.FileExists(localDir & "\local.ini") Then
   Set ts = fso.CreateTextFile(localDir & "\local.ini", True)
-  ts.WriteLine "; Settings for THIS PC only. Anything set here wins over the shared settings.ini."
-  ts.WriteLine "; Remove the semicolon in front of a line to use it."
-  ts.WriteLine ";width=760"
-  ts.WriteLine ";height=580"
-  ts.WriteLine ";scale=0.75"
-  ts.WriteLine ";classic_width=920"
-  ts.WriteLine ";classic_height=700"
-  ts.WriteLine ";version=auto"
+  ts.WriteLine "; Settings for THIS PC only. A number here wins over the shared settings.ini."
+  ts.WriteLine "; auto = use the shared setting. Replace auto with a value to override it on this PC."
+  ts.WriteLine "width=auto"
+  ts.WriteLine "height=auto"
+  ts.WriteLine "scale=auto"
+  ts.WriteLine "classic_width=auto"
+  ts.WriteLine "classic_height=auto"
+  ts.WriteLine "version=auto"
   ts.Close
 End If
 

@@ -25,8 +25,8 @@ anything saved here runs on every PC that launches it.
 
 DIFFERENT SETTINGS ON ONE PC (screen size, scale)
 settings.ini on this share holds the defaults for every PC. To change something on just one PC, open
-%APPDATA%\TipCalc\local.ini on that PC (Setup creates it with the options listed and commented out),
-remove the semicolon in front of a line, and set a value. Anything in local.ini wins over settings.ini,
+%APPDATA%\TipCalc\local.ini on that PC (Setup creates it with every option set to auto), and replace
+auto with a value. auto means "use the shared setting". A value in local.ini wins over settings.ini,
 and local.ini is never overwritten by updates. Options:
   width, height                  window size of the modern version, in pixels
   scale                          modern version only: 1 = full size, 0.75 = three quarters
