@@ -12,7 +12,7 @@
 html, body { margin: 0; padding: 0; }
 body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #1F2124; color: #E4E7EB; }
 
-#top { background: #181A1C; border-bottom: 3px solid #8F1A26; padding: 14px 16px; }
+#top { background: #181A1C; padding: 14px 16px; }
 #top .in { max-width: 480px; margin: 0 auto; }
 #top svg { width: 36px; height: 36px; vertical-align: middle; margin-right: 12px; }
 h1 { display: inline; margin: 0; font-size: 20px; font-weight: 600; color: #F2F4F7; vertical-align: middle; }
@@ -63,7 +63,11 @@ h1 { color: #FFFFFF; }
 .res .sub { color: #CBD1D9; }
 .res.idle { color: #CBD1D9; }
 .note { color: #B3B9C2; }
-#top { box-shadow: 0 1px 0 #C4CAD2; }
+/* Only the red/silver line stays pinned; the logo and title scroll away and snap hidden or shown. */
+#line { position: sticky; top: 0; z-index: 10; height: 3px; background: #8F1A26; box-shadow: 0 1px 0 #C4CAD2; }
+html { scroll-snap-type: y proximity; }
+#top { scroll-snap-align: start; }
+#wrap { scroll-snap-align: start; scroll-margin-top: 4px; }
 .card { background: #3E4349; border-color: #636972; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
 .res { border-left-color: #FFFFFF; }
 .res.err { border-left-color: #8F1A26; }
@@ -221,6 +225,7 @@ function calculate() {
 <div id="top"><div class="in">
   <svg viewBox="0 0 512 512" width="36" height="36"><rect width="512" height="512" rx="96" class="lt"/><polygon points="40,292 472,292 472,468 40,468" class="lr"/><polygon points="160,292 352,292 326,376 186,376" class="lb"/><polygon points="100,40 412,40 316,360 196,360" class="ls"/><polygon points="191,384 201,384 201,444 191,444" class="lb"/><polygon points="311,384 321,384 321,444 311,444" class="lb"/><polygon points="214,419 298,419 298,429 214,429" class="lb"/><polygon points="196,424 232,404 232,444" class="lb"/><polygon points="316,424 280,404 280,444" class="lb"/></svg><h1>Tool Tip Calculator</h1>
 </div></div>
+<div id="line"></div>
 
 <div id="wrap">
   <div class="card">
