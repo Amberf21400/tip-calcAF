@@ -219,6 +219,19 @@ function showError(html) {
   var out = document.getElementById("result");
   out.className = "res err";
   out.innerHTML = html;
+  jumpToResult();
+}
+
+// Bring the result card (and the tool drawing under it) into view, just below the pinned line.
+function jumpToResult() {
+  setTimeout(function () {
+    var out = document.getElementById("result");
+    var line = document.getElementById("line");
+    var hdr = document.getElementById("top");
+    var y = out.getBoundingClientRect().top + (window.pageYOffset || 0) - line.offsetHeight - 24;
+    if (y < hdr.offsetHeight) { y = hdr.offsetHeight; }   // never land with the title half-visible
+    try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+  }, 60);
 }
 
 function calculate() {
@@ -297,6 +310,7 @@ function calculate() {
     (tip === 0 ? "<div class='sub'>A perfectly sharp point.</div>" : "") +
     "<div class='sub'>" + depthLabel + ": " + round(depth, places) + " " + unit +
     "<br>Width gained from the flanks: " + round(growth, places) + " " + unit + "</div>";
+  jumpToResult();
 }
 </script>
 </head>
