@@ -11,10 +11,12 @@ Takes a V-tool angle, a cut depth and the top width of the cut, and returns the 
 | `index.html` | The calculator. This is the live page (GitHub Pages) and the source for everything else. |
 | `manifest.webmanifest`, `sw.js`, `icon-*.png` | Make it installable on Android and usable offline. |
 | `offline/` | The package for PCs without internet, copied to a shared network folder. See `offline/README.txt`. |
-| `build-offline.py` | Regenerates `offline/modern.html` from `index.html`. Run it after changing `index.html`. |
+| `offline/TipCalc-Share.zip` | The whole `offline/` package in one download. Generated, do not edit. |
+| `build-offline.py` | Regenerates `offline/modern.html` and `offline/TipCalc-Share.zip`. |
+| `check-parity.py` | Runs the same inputs through `index.html` and `offline/classic.hta` and compares the answers. |
 
 ## Changing things
 
 - Desktop size: the `--desktop-scale` number at the top of the CSS in `index.html` (1 = full size).
-- After any change to `index.html`, run `python3 build-offline.py` and commit both files.
+- After any change to `index.html` or `offline/`, run `python3 build-offline.py`, then `python3 check-parity.py`, and commit everything.
 - `offline/classic.hta` is the separate plain version for Windows XP and has its own copy of the calculator logic. Change the math in both places.
