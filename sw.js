@@ -1,4 +1,5 @@
-// Network-first: always fetch the latest page when online, fall back to the cache when offline.
+// Network-first: always revalidate with the server when online (bypassing the 10 minute browser cache),
+// fall back to the saved copy when offline.
 var CACHE = "tipcalc-v1";
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
@@ -18,7 +19,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) { return; }
   e.respondWith(
-    fetch(e.request).then(function (res) {
+    fetch(e.request, { cache: "no-cache" }).then(function (res) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
       return res;
