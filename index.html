@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V-Tool Tip Width Calculator</title>
+<meta name="theme-color" content="#1F3A5F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style type="text/css">
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #E9EEF5; color: #1B2733; }
+
+#top { background: #1F3A5F; border-bottom: 4px solid #F59E0B; padding: 14px 16px; }
+#top .in { max-width: 480px; margin: 0 auto; }
+#top svg { width: 36px; height: 36px; vertical-align: middle; margin-right: 12px; }
+h1 { display: inline; margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF; vertical-align: middle; }
+
+#wrap { max-width: 480px; margin: 0 auto; padding: 16px; }
+.card { background: #FFFFFF; border: 1px solid #D5DEEA; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(31, 58, 95, 0.12); }
+
+.lab { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5B6B7C; margin-bottom: 6px; }
+.field { margin-bottom: 16px; }
+
+.ig { border: 1px solid #B8C4D4; border-radius: 10px; background: #FFFFFF; padding: 0 12px; overflow: hidden; }
+.ig.f { border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+.ig .u { float: right; line-height: 46px; color: #5B6B7C; font-size: 14px; }
+.ig input { border: 0; outline: none; width: 70%; font-size: 18px; padding: 11px 0; background: transparent; color: #1B2733; font-family: inherit; }
+
+table.row { border-collapse: separate; border-spacing: 0; width: 100%; }
+table.row td { padding: 0; vertical-align: middle; }
+table.row td.r { text-align: right; padding-left: 10px; width: 1%; white-space: nowrap; }
+
+.seg { display: inline-block; border: 1px solid #B8C4D4; border-radius: 10px; overflow: hidden; background: #FFFFFF; white-space: nowrap; }
+.seg span { display: inline-block; padding: 0 16px; line-height: 46px; font-size: 14px; font-weight: 600; color: #1F3A5F; cursor: pointer; }
+.seg span.on { background: #1F3A5F; color: #FFFFFF; }
+
+.btn { display: block; width: 100%; border: 0; border-radius: 12px; background: #F59E0B; color: #1B2733; font-family: inherit; font-size: 17px; font-weight: 700; padding: 14px; cursor: pointer; }
+.btn:active { background: #D98A06; }
+
+.res { background: #1F3A5F; color: #FFFFFF; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+.res .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9FB3CF; }
+.res .big { font-size: 38px; font-weight: 700; color: #F59E0B; line-height: 1.2; margin-top: 4px; }
+.res .bu { font-size: 18px; font-weight: 600; color: #FFFFFF; }
+.res .sub { font-size: 13px; color: #C5D2E4; margin-top: 10px; line-height: 1.55; }
+.res.idle { color: #C5D2E4; font-size: 15px; }
+.res.err { background: #FDECEC; color: #8A1F1F; border: 1px solid #E5A3A3; font-size: 15px; line-height: 1.5; }
+.res.err .lbl { color: #8A1F1F; margin-bottom: 4px; }
+
+.note { font-size: 12px; color: #5B6B7C; line-height: 1.6; padding: 0 4px 16px 4px; }
+</style>
+<script type="text/javascript">
+// Plain ES3-style JavaScript so it runs in old browsers (IE6+) up to modern ones.
+
+var mode = "included";   // "included" = full V angle, "half" = half angle
+var depthMode = "hb";    // "hb" = Die Height - Base Thickness, "direct" = Depth of Cut
+var unitKey = "um";      // "um" or "mm"
+
+function readNum(id) {
+  var s = document.getElementById(id).value;
+  s = s.replace(/,/g, ".");          // allow decimal comma
+  s = s.replace(/^\s+|\s+$/g, "");   // trim
+  if (s === "") { return NaN; }
+  return parseFloat(s);
+}
+
+function round(x, places) {
+  var f = Math.pow(10, places);
+  return Math.round(x * f) / f;
+}
+
+function unitLabel() {
+  if (unitKey === "um") { return "&micro;m"; }
+  return "mm";
+}
+
+function setOn(id, on) {
+  document.getElementById(id).className = on ? "on" : "";
+}
+
+function setMode(m) {
+  mode = m;
+  setOn("modeFull", m === "included");
+  setOn("modeHalf", m === "half");
+}
+
+function setDepthMode(m) {
+  depthMode = m;
+  setOn("depHB", m === "hb");
+  setOn("depDirect", m === "direct");
+  document.getElementById("fieldsHB").style.display = (m === "hb") ? "" : "none";
+  document.getElementById("fieldDepth").style.display = (m === "direct") ? "" : "none";
+}
+
+function setUnit(u) {
+  unitKey = u;
+  setOn("unitMm", u === "mm");
+  setOn("unitUm", u === "um");
+  var labels = document.getElementsByTagName("span");
+  var i;
+  for (i = 0; i < labels.length; i++) {
+    if (labels[i].className === "u") { labels[i].innerHTML = unitLabel(); }
+  }
+}
+
+function focusOn(el)  { el.parentNode.className = "ig f"; }
+function focusOff(el) { el.parentNode.className = "ig"; }
+function enterKey(e) {
+  e = e || window.event;
+  if (e && e.keyCode === 13) { calculate(); }
+}
+
+function showError(html) {
+  var out = document.getElementById("result");
+  out.className = "res err";
+  out.innerHTML = html;
+}
+
+function calculate() {
+  var out = document.getElementById("result");
+  var angle = readNum("angle");
+  var width = readNum("width");
+  var unit = unitLabel();
+  var places = (unitKey === "um") ? 2 : 4;
+  var depth, dh, bt, depthLabel;
+
+  if (isNaN(angle) || isNaN(width)) {
+    showError("Please enter a number in every box.");
+    return;
+  }
+  if (angle <= 0 || width <= 0) {
+    showError("Tool Angle and Top Width must be greater than zero.");
+    return;
+  }
+
+  if (depthMode === "hb") {
+    dh = readNum("dh");
+    bt = readNum("bt");
+    if (isNaN(dh) || isNaN(bt)) {
+      showError("Please enter a number in every box.");
+      return;
+    }
+    if (dh <= 0 || bt < 0) {
+      showError("Die Height must be greater than zero, and Base Thickness can't be negative.");
+      return;
+    }
+    depth = dh - bt;
+    if (depth <= 0) {
+      showError("Die Height (" + round(dh, places) + " " + unit + ") must be greater than Base Thickness (" +
+        round(bt, places) + " " + unit + "), otherwise there is no cut depth.");
+      return;
+    }
+    depthLabel = "Cut Depth (Die Height &minus; Base Thickness)";
+  } else {
+    depth = readNum("cd");
+    if (isNaN(depth)) {
+      showError("Please enter a number in every box.");
+      return;
+    }
+    if (depth <= 0) {
+      showError("Depth of Cut must be greater than zero.");
+      return;
+    }
+    depthLabel = "Cut Depth";
+  }
+
+  // Convert to half-angle (angle between tool centerline and one flank)
+  var half;
+  if (mode === "included") { half = angle / 2; } else { half = angle; }
+
+  if (half >= 90) {
+    showError("Angle is too large. A full angle must be under 180&deg; (half angle under 90&deg;).");
+    return;
+  }
+
+  var rad = half * Math.PI / 180;
+  var growth = 2 * depth * Math.tan(rad);   // width added by the flanks over the cut depth
+  var tip = width - growth;                  // required flat width at the tip
+
+  if (tip < 0) {
+    showError("<div class='lbl'>Not possible with this tool</div>" +
+      "At a cut depth of " + round(depth, places) + " " + unit +
+      ", a perfectly sharp tool of this angle already cuts " + round(growth, places) + " " + unit +
+      " wide at the top, which is wider than your " + round(width, places) + " " + unit + " target.<br>" +
+      "Use a narrower angle, a shallower cut (taller base), or a wider top width.");
+    return;
+  }
+
+  out.className = "res";
+  out.innerHTML = "<div class='lbl'>Tip width needed</div>" +
+    "<div class='big'>" + round(tip, places) + " <span class='bu'>" + unit + "</span></div>" +
+    (tip === 0 ? "<div class='sub'>A perfectly sharp point.</div>" : "") +
+    "<div class='sub'>" + depthLabel + ": " + round(depth, places) + " " + unit +
+    "<br>Width gained from the flanks: " + round(growth, places) + " " + unit + "</div>";
+}
+</script>
+</head>
+<body>
+<div id="top"><div class="in">
+  <svg viewBox="0 0 512 512" width="36" height="36"><rect width="512" height="512" rx="96" fill="#2B4C7A"/><polygon points="40,292 472,292 472,468 40,468" fill="#F59E0B"/><polygon points="160,292 352,292 326,376 186,376" fill="#1F3A5F"/><polygon points="100,40 412,40 316,360 196,360" fill="#FFFFFF"/><polygon points="191,384 201,384 201,444 191,444" fill="#1F3A5F"/><polygon points="311,384 321,384 321,444 311,444" fill="#1F3A5F"/><polygon points="214,419 298,419 298,429 214,429" fill="#1F3A5F"/><polygon points="196,424 232,404 232,444" fill="#1F3A5F"/><polygon points="316,424 280,404 280,444" fill="#1F3A5F"/></svg><h1>V-Tool Tip Width Calculator</h1>
+</div></div>
+
+<div id="wrap">
+  <div class="card">
+    <div class="field">
+      <span class="lab">Units</span>
+      <div class="seg"><span id="unitUm" class="on" onclick="setUnit('um');">&micro;m (microns)</span><span id="unitMm" onclick="setUnit('mm');">mm</span></div>
+    </div>
+
+    <div class="field">
+      <span class="lab">Tool Angle</span>
+      <table class="row"><tr>
+        <td><div class="ig"><span class="u d">&deg;</span><input type="text" id="angle" value="30" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div></td>
+        <td class="r"><div class="seg"><span id="modeFull" class="on" onclick="setMode('included');">Full</span><span id="modeHalf" onclick="setMode('half');">Half</span></div></td>
+      </tr></table>
+    </div>
+
+    <div class="field">
+      <span class="lab">Cut Depth</span>
+      <div class="seg"><span id="depHB" class="on" onclick="setDepthMode('hb');">Die Height &minus; Base</span><span id="depDirect" onclick="setDepthMode('direct');">Depth of Cut</span></div>
+    </div>
+
+    <div id="fieldsHB">
+    <div class="field">
+      <span class="lab">Die Height</span>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="dh" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+    </div>
+
+    <div class="field">
+      <span class="lab">Base Thickness</span>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="bt" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+    </div>
+
+    </div>
+
+    <div id="fieldDepth" style="display:none">
+      <div class="field">
+        <span class="lab">Depth of Cut</span>
+        <div class="ig"><span class="u">&micro;m</span><input type="text" id="cd" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lab">Top Width of Cut</span>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="width" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+    </div>
+
+    <input class="btn" type="button" value="Calculate" onclick="calculate();">
+  </div>
+
+  <div id="result" class="res idle">Enter your values and tap Calculate.</div>
+
+  <div class="note">
+    Cut Depth = Die Height &minus; Base Thickness (or enter Depth of Cut directly)<br>
+    Tip Width = Top Width &minus; 2 &times; Cut Depth &times; tan(half angle)<br>
+    Full = full V angle, Half = centerline to one side.<br>
+    All fields use the selected unit.
+  </div>
+</div>
+<script type="text/javascript">
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js");
+  });
+}
+</script>
+</body>
+</html>
