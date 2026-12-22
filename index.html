@@ -75,7 +75,7 @@ h1 { color: #FFFFFF; }
 // Plain ES3-style JavaScript so it runs in old browsers (IE6+) up to modern ones.
 
 var mode = "included";   // "included" = full V angle, "half" = half angle
-var depthMode = "hb";    // "hb" = Die Height - Base Thickness, "direct" = Depth of Cut
+var depthMode = "direct"; // "direct" = Depth of Cut, "hb" = Die Height - Base Thickness
 var unitKey = "um";      // "um" or "mm"
 
 function readNum(id) {
@@ -239,10 +239,10 @@ function calculate() {
 
     <div class="field">
       <span class="lab">Cut Depth</span>
-      <div class="seg"><span id="depHB" class="on" onclick="setDepthMode('hb');">Die Height &minus; Base</span><span id="depDirect" onclick="setDepthMode('direct');">Depth of Cut</span></div>
+      <div class="seg"><span id="depDirect" class="on" onclick="setDepthMode('direct');">Depth of Cut</span><span id="depHB" onclick="setDepthMode('hb');">Height / Base</span></div>
     </div>
 
-    <div id="fieldsHB">
+    <div id="fieldsHB" style="display:none">
     <div class="field">
       <span class="lab">Die Height</span>
       <div class="ig"><span class="u">&micro;m</span><input type="text" id="dh" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
@@ -255,7 +255,7 @@ function calculate() {
 
     </div>
 
-    <div id="fieldDepth" style="display:none">
+    <div id="fieldDepth">
       <div class="field">
         <span class="lab">Depth of Cut</span>
         <div class="ig"><span class="u">&micro;m</span><input type="text" id="cd" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
