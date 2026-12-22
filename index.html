@@ -199,7 +199,7 @@ function drawPreview() {
   if (ghost) { o += '<g opacity="0.45">'; }
   var body = (state === "bad") ? "#B8505C" : "url(#gm)";
   o += '<rect x="' + f1(xsl) + '" y="' + J + '" width="' + f1(Shp) + '" height="' + (H - J) + '" fill="' + body + '"/>';
-  o += '<polygon points="' + f1(xtl) + "," + f1(tipY) + " " + f1(xtr) + "," + f1(tipY) + " " + f1(xsr) + "," + J + " " + f1(xsl) + "," + J + '" fill="' + ((state === "bad") ? body : "#C4CAD2") + '"/>';
+  o += '<polygon points="' + f1(xtl) + "," + f1(tipY) + " " + f1(xtr) + "," + f1(tipY) + " " + f1(xsr) + "," + J + " " + f1(xsl) + "," + J + '" fill="' + ((state === "bad") ? body : "#9AA1AB") + '"/>';
   o += ln(f1(xsl), J, f1(xsr), J, "#181A1C", 'stroke-opacity="0.55"');
   // T, the answer
   o += ln(f1(xtl), f1(tipY - 3), f1(xtl), f1(tipY - 22), "#8D939C") + ln(f1(xtr), f1(tipY - 3), f1(xtr), f1(tipY - 22), "#8D939C");
