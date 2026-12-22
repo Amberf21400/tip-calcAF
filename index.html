@@ -63,11 +63,9 @@ h1 { color: #FFFFFF; }
 .res .sub { color: #CBD1D9; }
 .res.idle { color: #CBD1D9; }
 .note { color: #B3B9C2; }
-/* Only the red/silver line stays pinned; the logo and title scroll away and snap hidden or shown. */
+/* Only the red/silver line stays pinned. The logo and title are hidden by script (see below). */
 #line { position: sticky; top: 0; z-index: 10; height: 3px; background: #8F1A26; box-shadow: 0 1px 0 #C4CAD2; }
-html { scroll-snap-type: y proximity; }
-#top { scroll-snap-align: start; }
-#wrap { scroll-snap-align: start; scroll-margin-top: 4px; }
+
 .card { background: #3E4349; border-color: #636972; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
 .res { border-left-color: #FFFFFF; }
 .res.err { border-left-color: #8F1A26; }
@@ -284,6 +282,48 @@ function calculate() {
   </div>
 </div>
 <script type="text/javascript">
+// Header behaviour: scrolling down past the title hides it completely. Scrolling back up stops once with
+// the title still hidden; the title only returns on a second, separate swipe up.
+(function () {
+  var hdr = document.getElementById("top");
+  var rest = window.pageYOffset || 0;   // last settled scroll position
+  var touching = false;
+  var timer = null;
+
+  function go(y) {
+    try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+  }
+
+  function settle() {
+    if (touching) { return; }
+    var h = hdr.offsetHeight, y = window.pageYOffset || 0, target = y;
+    if (y > 0 && y < h) {
+      if (rest < 1) { target = (y > 12) ? h : 0; }           // started at the top: any real swipe down hides
+      else { target = (y < h - 12) ? 0 : h; }                // started hidden: a real swipe up shows
+      go(target);
+    }
+    rest = target;
+  }
+
+  function later() {
+    if (timer) { clearTimeout(timer); }
+    timer = setTimeout(settle, 120);
+  }
+
+  window.addEventListener("scroll", function () {
+    var h = hdr.offsetHeight, y = window.pageYOffset || 0;
+    if (rest > h + 1 && y < h - 1) {      // a fling carried us past the hidden position: stop there
+      window.scrollTo(0, h);
+      rest = h;
+      return;
+    }
+    later();
+  }, false);
+  window.addEventListener("touchstart", function () { touching = true; }, false);
+  window.addEventListener("touchend", function () { touching = false; later(); }, false);
+  window.addEventListener("touchcancel", function () { touching = false; later(); }, false);
+})();
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js");
