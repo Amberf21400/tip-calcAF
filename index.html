@@ -74,9 +74,19 @@ h1 { color: #FFFFFF; }
 .lt, .lb { fill: #2C2F34; }
 .lr { fill: #7A2630; }
 .ls { fill: #B4BAC3; }
+#side { display: flex; flex-direction: column; flex: 1 1 auto; }
 #pvwrap { margin: 2px -16px -16px -16px; }
 .pvcap { font-size: 12px; color: #B3B9C2; text-align: center; padding: 4px 16px 0 16px; }
 .pvcap.bad { color: #FF9AA3; }
+
+/* wide screens: calculator on the left, result and tool drawing on the right */
+@media (min-width: 860px) {
+  #top .in { max-width: 940px; }
+  #wrap { max-width: 940px; flex-direction: row; align-items: flex-start; }
+  #wrap > .card { flex: 0 0 420px; width: 420px; box-sizing: border-box; }
+  #side { margin-left: 20px; min-width: 0; }
+  #pvwrap { margin: 2px auto 0 auto; max-width: 400px; width: 100%; }
+}
 </style>
 <script type="text/javascript">
 // Plain ES3-style JavaScript so it runs in old browsers (IE6+) up to modern ones.
@@ -224,6 +234,7 @@ function showError(html) {
 
 // Bring the result card (and the tool drawing under it) into view, just below the pinned line.
 function jumpToResult() {
+  if ((window.innerWidth || document.documentElement.clientWidth) >= 860) { return; }   // side by side: already in view
   setTimeout(function () {
     var out = document.getElementById("result");
     var line = document.getElementById("line");
@@ -368,6 +379,7 @@ function calculate() {
     <input class="btn" type="button" value="Calculate" onclick="calculate();">
   </div>
 
+  <div id="side">
   <div id="result" class="res idle">Enter your values and tap Calculate.</div>
 
   <div class="note">
@@ -375,6 +387,7 @@ function calculate() {
     Full = full V angle, Half = centerline to one side.
   </div>
   <div id="pvwrap"><div id="pvcap" class="pvcap"></div><div id="pv"></div></div>
+  </div>
 </div>
 <script type="text/javascript">
 // Header behaviour: scrolling down past the title hides it completely. Scrolling back up stops once with
