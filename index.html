@@ -4,51 +4,51 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tool Tip Calculator</title>
-<meta name="theme-color" content="#1F3A5F">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style type="text/css">
 html, body { margin: 0; padding: 0; }
-body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #E9EEF5; color: #1B2733; }
+body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #0E0E10; color: #E4E7EB; }
 
-#top { background: #1F3A5F; border-bottom: 4px solid #F59E0B; padding: 14px 16px; }
+#top { background: #000000; border-bottom: 4px solid #D3202F; padding: 14px 16px; }
 #top .in { max-width: 480px; margin: 0 auto; }
 #top svg { width: 36px; height: 36px; vertical-align: middle; margin-right: 12px; }
-h1 { display: inline; margin: 0; font-size: 20px; font-weight: 600; color: #FFFFFF; vertical-align: middle; }
+h1 { display: inline; margin: 0; font-size: 20px; font-weight: 600; color: #F2F4F7; vertical-align: middle; }
 
 #wrap { max-width: 480px; margin: 0 auto; padding: 16px; }
-.card { background: #FFFFFF; border: 1px solid #D5DEEA; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(31, 58, 95, 0.12); }
+.card { background: #18191C; border: 1px solid #2E3136; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
 
-.lab { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5B6B7C; margin-bottom: 6px; }
+.lab { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9AA1AB; margin-bottom: 6px; }
 .field { margin-bottom: 16px; }
 
-.ig { border: 1px solid #B8C4D4; border-radius: 10px; background: #FFFFFF; padding: 0 12px; overflow: hidden; }
-.ig.f { border-color: #F59E0B; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
-.ig .u { float: right; line-height: 46px; color: #5B6B7C; font-size: 14px; }
-.ig input { border: 0; outline: none; width: 70%; font-size: 18px; padding: 11px 0; background: transparent; color: #1B2733; font-family: inherit; }
+.ig { border: 1px solid #3A3E45; border-radius: 10px; background: #0E0E10; padding: 0 12px; overflow: hidden; }
+.ig.f { border-color: #D3202F; box-shadow: 0 0 0 3px rgba(211, 32, 47, 0.3); }
+.ig .u { float: right; line-height: 46px; color: #9AA1AB; font-size: 14px; }
+.ig input { border: 0; outline: none; width: 70%; font-size: 18px; padding: 11px 0; background: transparent; color: #F2F4F7; font-family: inherit; }
 
 table.row { border-collapse: separate; border-spacing: 0; width: 100%; }
 table.row td { padding: 0; vertical-align: middle; }
 table.row td.r { text-align: right; padding-left: 10px; width: 1%; white-space: nowrap; }
 
-.seg { display: inline-block; border: 1px solid #B8C4D4; border-radius: 10px; overflow: hidden; background: #FFFFFF; white-space: nowrap; }
-.seg span { display: inline-block; padding: 0 16px; line-height: 46px; font-size: 14px; font-weight: 600; color: #1F3A5F; cursor: pointer; }
-.seg span.on { background: #1F3A5F; color: #FFFFFF; }
+.seg { display: inline-block; border: 1px solid #3A3E45; border-radius: 10px; overflow: hidden; background: #0E0E10; white-space: nowrap; }
+.seg span { display: inline-block; padding: 0 16px; line-height: 46px; font-size: 14px; font-weight: 600; color: #C3C9D1; cursor: pointer; }
+.seg span.on { background: #D3202F; color: #FFFFFF; }
 
-.btn { display: block; width: 100%; border: 0; border-radius: 12px; background: #F59E0B; color: #1B2733; font-family: inherit; font-size: 17px; font-weight: 700; padding: 14px; cursor: pointer; }
-.btn:active { background: #D98A06; }
+.btn { display: block; width: 100%; border: 0; border-radius: 12px; background: #D3202F; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; padding: 14px; cursor: pointer; }
+.btn:active { background: #A8161F; }
 
-.res { background: #1F3A5F; color: #FFFFFF; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-.res .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9FB3CF; }
-.res .big { font-size: 38px; font-weight: 700; color: #F59E0B; line-height: 1.2; margin-top: 4px; }
-.res .bu { font-size: 18px; font-weight: 600; color: #FFFFFF; }
-.res .sub { font-size: 13px; color: #C5D2E4; margin-top: 10px; line-height: 1.55; }
-.res.idle { color: #C5D2E4; font-size: 15px; }
-.res.err { background: #FDECEC; color: #8A1F1F; border: 1px solid #E5A3A3; font-size: 15px; line-height: 1.5; }
-.res.err .lbl { color: #8A1F1F; margin-bottom: 4px; }
+.res { background: #000000; color: #E4E7EB; border: 1px solid #2E3136; border-left: 5px solid #D3202F; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+.res .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #FF5A67; }
+.res .big { font-size: 38px; font-weight: 700; color: #F2F4F7; line-height: 1.2; margin-top: 4px; }
+.res .bu { font-size: 18px; font-weight: 600; color: #B8BEC7; }
+.res .sub { font-size: 13px; color: #A9B0BA; margin-top: 10px; line-height: 1.55; }
+.res.idle { color: #A9B0BA; font-size: 15px; }
+.res.err { background: #2A1215; color: #FFB8BE; border: 1px solid #7A1F28; border-left: 5px solid #D3202F; font-size: 15px; line-height: 1.5; }
+.res.err .lbl { color: #FF7F8A; margin-bottom: 4px; }
 
-.note { font-size: 12px; color: #5B6B7C; line-height: 1.6; padding: 0 4px 16px 4px; }
+.note { font-size: 12px; color: #8D939C; line-height: 1.6; padding: 0 4px 16px 4px; }
 </style>
 <script type="text/javascript">
 // Plain ES3-style JavaScript so it runs in old browsers (IE6+) up to modern ones.
@@ -198,7 +198,7 @@ function calculate() {
 </head>
 <body>
 <div id="top"><div class="in">
-  <svg viewBox="0 0 512 512" width="36" height="36"><rect width="512" height="512" rx="96" fill="#2B4C7A"/><polygon points="40,292 472,292 472,468 40,468" fill="#F59E0B"/><polygon points="160,292 352,292 326,376 186,376" fill="#1F3A5F"/><polygon points="100,40 412,40 316,360 196,360" fill="#FFFFFF"/><polygon points="191,384 201,384 201,444 191,444" fill="#1F3A5F"/><polygon points="311,384 321,384 321,444 311,444" fill="#1F3A5F"/><polygon points="214,419 298,419 298,429 214,429" fill="#1F3A5F"/><polygon points="196,424 232,404 232,444" fill="#1F3A5F"/><polygon points="316,424 280,404 280,444" fill="#1F3A5F"/></svg><h1>Tool Tip Calculator</h1>
+  <svg viewBox="0 0 512 512" width="36" height="36"><rect width="512" height="512" rx="96" fill="#1E1F22"/><polygon points="40,292 472,292 472,468 40,468" fill="#D3202F"/><polygon points="160,292 352,292 326,376 186,376" fill="#0F0F10"/><polygon points="100,40 412,40 316,360 196,360" fill="#D5D9DF"/><polygon points="191,384 201,384 201,444 191,444" fill="#0F0F10"/><polygon points="311,384 321,384 321,444 311,444" fill="#0F0F10"/><polygon points="214,419 298,419 298,429 214,429" fill="#0F0F10"/><polygon points="196,424 232,404 232,444" fill="#0F0F10"/><polygon points="316,424 280,404 280,444" fill="#0F0F10"/></svg><h1>Tool Tip Calculator</h1>
 </div></div>
 
 <div id="wrap">
