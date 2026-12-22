@@ -80,12 +80,17 @@ h1 { color: #FFFFFF; }
 .pvcap.bad { color: #FF9AA3; }
 
 /* wide screens: calculator on the left, result and tool drawing on the right */
-@media (min-width: 860px) {
+@media (min-width: 860px), (min-width: 600px) and (pointer: fine) {
   #top .in { max-width: 940px; }
   #wrap { max-width: 940px; flex-direction: row; align-items: flex-start; }
   #wrap > .card { flex: 0 0 420px; width: 420px; box-sizing: border-box; }
   #side { margin-left: 20px; min-width: 0; }
   #pvwrap { margin: 2px auto 0 auto; max-width: 400px; width: 100%; }
+}
+
+/* desktop (mouse) screens: scale everything down by a third */
+@media (min-width: 600px) and (pointer: fine) {
+  html { zoom: 0.67; }
 }
 </style>
 <script type="text/javascript">
@@ -234,9 +239,9 @@ function showError(html) {
 
 // Bring the result card (and the tool drawing under it) into view, just below the pinned line.
 function jumpToResult() {
-  if ((window.innerWidth || document.documentElement.clientWidth) >= 860) { return; }   // side by side: already in view
   setTimeout(function () {
     var out = document.getElementById("result");
+    if (out.getBoundingClientRect().left > 100) { return; }   // side by side with the calculator: already in view
     var line = document.getElementById("line");
     var hdr = document.getElementById("top");
     var y = out.getBoundingClientRect().top + (window.pageYOffset || 0) - line.offsetHeight - 24;
