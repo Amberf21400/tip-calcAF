@@ -2,7 +2,7 @@
 ' Copies the launcher to this PC, remembers where the shared folder is, and puts a shortcut on the desktop.
 Option Explicit
 
-Dim sh, fso, net, here, localDir, ts, lnk, desk, Q
+Dim sh, fso, net, here, localDir, lnk, Q
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set net = CreateObject("WScript.Network")
@@ -36,26 +36,50 @@ End If
 If Not fso.FolderExists(localDir) Then fso.CreateFolder localDir
 fso.CopyFile here & "\Launcher.vbs", localDir & "\Launcher.vbs", True
 
-Set ts = fso.CreateTextFile(localDir & "\config.ini", True)
-ts.WriteLine "; Where the master copy of the calculator lives."
-ts.WriteLine "; If the shared folder ever moves, change the path below."
-ts.WriteLine "[share]"
-ts.WriteLine "path=" & here
-ts.Close
+' This PC's settings file. A new one gets the share path plus every setting set to auto.
+' If one already exists, only its path= line is updated and everything else is kept.
+Sub WriteLocalIni(sharePath)
+  Dim lp, f, txt, ln, found
+  lp = localDir & "\local.ini"
+  If fso.FileExists(lp) Then
+    txt = ""
+    found = False
+    Set f = fso.OpenTextFile(lp, 1, False)
+    Do While Not f.AtEndOfStream
+      ln = f.ReadLine
+      If LCase(Left(Trim(ln), 5)) = "path=" Then
+        txt = txt & "path=" & sharePath & vbCrLf
+        found = True
+      Else
+        txt = txt & ln & vbCrLf
+      End If
+    Loop
+    f.Close
+    If Not found Then txt = "path=" & sharePath & vbCrLf & txt
+    Set f = fso.CreateTextFile(lp, True)
+    f.Write txt
+    f.Close
+  Else
+    Set f = fso.CreateTextFile(lp, True)
+    f.WriteLine "; Settings for THIS PC only. This file is never overwritten by updates."
+    f.WriteLine "; Where the master copy of the calculator lives. If the shared folder moves, change this line"
+    f.WriteLine "; (or run Setup.vbs again from the new location)."
+    f.WriteLine "path=" & sharePath
+    f.WriteLine ""
+    f.WriteLine "; A number below wins over the shared settings.ini."
+    f.WriteLine "; auto = use the shared setting. Replace auto with a value to override it on this PC."
+    f.WriteLine "width=auto"
+    f.WriteLine "height=auto"
+    f.WriteLine "scale=auto"
+    f.WriteLine "classic_width=auto"
+    f.WriteLine "classic_height=auto"
+    f.WriteLine "version=auto"
+    f.Close
+  End If
+End Sub
 
-' per-PC overrides: created once, never overwritten
-If Not fso.FileExists(localDir & "\local.ini") Then
-  Set ts = fso.CreateTextFile(localDir & "\local.ini", True)
-  ts.WriteLine "; Settings for THIS PC only. A number here wins over the shared settings.ini."
-  ts.WriteLine "; auto = use the shared setting. Replace auto with a value to override it on this PC."
-  ts.WriteLine "width=auto"
-  ts.WriteLine "height=auto"
-  ts.WriteLine "scale=auto"
-  ts.WriteLine "classic_width=auto"
-  ts.WriteLine "classic_height=auto"
-  ts.WriteLine "version=auto"
-  ts.Close
-End If
+WriteLocalIni here
+If fso.FileExists(localDir & "\config.ini") Then fso.DeleteFile localDir & "\config.ini", True
 
 ' first update, so the files are here before the first launch
 sh.Run "wscript.exe " & Q & localDir & "\Launcher.vbs" & Q & " sync", 0, True

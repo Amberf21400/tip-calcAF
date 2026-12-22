@@ -3,11 +3,13 @@
 ' If the shared folder can't be reached, it just opens the local copy.
 Option Explicit
 
-Dim sh, fso, here, shareDir, arg, settings
+Dim sh, fso, here, shareDir, arg, arg0, settings
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 here = fso.GetParentFolderName(WScript.ScriptFullName)
 settings = here & "\settings.ini"
+arg0 = ""
+If WScript.Arguments.Count > 0 Then arg0 = WScript.Arguments(0)
 
 Function IniGet(path, key, dflt)
   Dim ts, line, p
@@ -85,7 +87,11 @@ End Function
 
 ' ---- 1. update from the share (quietly skipped if it isn't reachable) ----
 Dim names, i
-shareDir = IniGet(here & "\config.ini", "path", "")
+shareDir = IniGet(here & "\local.ini", "path", "")
+If shareDir = "" Then shareDir = IniGet(here & "\config.ini", "path", "")   ' older installs
+If shareDir = "" And LCase(arg0) <> "sync" Then
+  MsgBox "This PC isn't linked to the shared folder, so it won't get updates." & vbCrLf & "To fix that, open the shared folder and run Setup.vbs.", 48, "Tool Tip Calculator"
+End If
 If shareDir <> "" Then
   On Error Resume Next
   If fso.FolderExists(shareDir) Then
@@ -97,8 +103,7 @@ If shareDir <> "" Then
   On Error GoTo 0
 End If
 
-arg = ""
-If WScript.Arguments.Count > 0 Then arg = LCase(WScript.Arguments(0))
+arg = LCase(arg0)
 If arg = "sync" Then WScript.Quit
 
 ' ---- 2. pick which version to open ----

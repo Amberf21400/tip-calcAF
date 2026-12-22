@@ -15,8 +15,9 @@ FILES
 SETTING UP A PC
 1. Open this shared folder on that PC (do not run anything from inside a zip).
 2. Double-click Setup.vbs. A "Tool Tip Calculator" shortcut appears on that user's desktop.
-   Setup records this folder's network path on the PC in  %APPDATA%\TipCalc\config.ini
-   If this folder ever moves, edit the path= line in that file (or run Setup.vbs again from the new location).
+   Setup records this folder's network path on the PC in  %APPDATA%\TipCalc\local.ini  (path= line at the top).
+   If this folder ever moves, edit that line (or run Setup.vbs again from the new location; it updates only
+   the path line and keeps your other settings in that file).
 
 UPDATING
 Replace modern.html and/or classic.hta in this folder. Each PC updates the next time someone starts the calculator.
