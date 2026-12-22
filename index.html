@@ -9,6 +9,9 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style type="text/css">
+/* DESKTOP SIZE: change this one number. 1 = full size, 0.75 = three quarters, 0.67 = two thirds. Phones ignore it. */
+:root { --desktop-scale: 0.75; }
+
 html, body { margin: 0; padding: 0; }
 body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #1F2124; color: #E4E7EB; }
 
@@ -90,7 +93,7 @@ h1 { color: #FFFFFF; }
 
 /* desktop (mouse) screens: scale everything down by a third */
 @media (min-width: 600px) and (pointer: fine) {
-  html { zoom: 0.67; }
+  html { zoom: var(--desktop-scale); }
 }
 </style>
 <script type="text/javascript">
