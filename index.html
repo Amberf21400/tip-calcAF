@@ -206,7 +206,6 @@ function drawPreview() {
   o += dimH(f1(xtl), f1(xtr), f1(tipY - 15), tipc) + txt(cx, f1(tipY - 28), ts, tipc, "middle", 'font-weight="700"');
   // angle and shank size
   o += txt(f1(cx + (Tp + Shp) / 4 + 16), f1((tipY + J) / 2 + 4), round(angle, 2) + "&deg; " + (mode === "included" ? "full" : "half"), labc, "start");
-  o += txt(f1(xsr + 8), J + 26, "&Oslash;" + SHANK_MM + " mm shank", muted, "start", 'font-size="11"');
   if (ghost) { o += "</g>"; }
   o += '<rect x="0" y="' + (J + 14) + '" width="360" height="' + (H - J - 14) + '" fill="url(#gf)"/>';
   o += "</svg>";
