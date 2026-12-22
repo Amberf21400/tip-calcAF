@@ -116,6 +116,7 @@ function setDepthMode(m) {
   setOn("depDirect", m === "direct");
   document.getElementById("fieldsHB").style.display = (m === "hb") ? "" : "none";
   document.getElementById("fieldDepth").style.display = (m === "direct") ? "" : "none";
+  document.getElementById("hbNote").style.display = (m === "hb") ? "" : "none";
 }
 
 function setUnit(u) {
@@ -278,10 +279,8 @@ function calculate() {
   <div id="result" class="res idle">Enter your values and tap Calculate.</div>
 
   <div class="note">
-    Cut Depth = Die Height &minus; Base Thickness (or enter Depth of Cut directly)<br>
-    Tip Width = Top Width &minus; 2 &times; Cut Depth &times; tan(half angle)<br>
-    Full = full V angle, Half = centerline to one side.<br>
-    All fields use the selected unit.
+    <span id="hbNote" style="display:none">Cut Depth = Die Height &minus; Base Thickness<br></span>
+    Full = full V angle, Half = centerline to one side.
   </div>
 </div>
 <script type="text/javascript">
