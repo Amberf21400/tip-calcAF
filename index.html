@@ -17,7 +17,7 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; bac
 #top svg { width: 36px; height: 36px; vertical-align: middle; margin-right: 12px; }
 h1 { display: inline; margin: 0; font-size: 20px; font-weight: 600; color: #F2F4F7; vertical-align: middle; }
 
-#wrap { max-width: 480px; margin: 0 auto; padding: 16px; box-sizing: border-box; min-height: 100vh; }  /* always tall enough to scroll the title away */
+#wrap { max-width: 480px; margin: 0 auto; padding: 16px; box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; }  /* always tall enough to scroll the title away */
 .card { background: #2A2D31; border: 1px solid #3C4046; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
 
 .lab { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9AA1AB; margin-bottom: 6px; }
@@ -48,7 +48,7 @@ table.row td.r { text-align: right; padding-left: 10px; width: 1%; white-space: 
 .res.err { background: #361A1E; color: #F2B6BC; border: 1px solid #7A222C; border-left: 4px solid #8F1A26; font-size: 15px; line-height: 1.5; }
 .res.err .lbl { color: #EE8690; margin-bottom: 4px; }
 
-.note { font-size: 12px; color: #8D939C; line-height: 1.6; padding: 0 4px 16px 4px; }
+.note { font-size: 12px; color: #8D939C; line-height: 1.6; padding: 0 4px 2px 4px; }
 
 /* silver text, medium-gray card, white result accent */
 h1 { color: #FFFFFF; }
@@ -64,7 +64,9 @@ h1 { color: #FFFFFF; }
 .res.idle { color: #CBD1D9; }
 .note { color: #B3B9C2; }
 /* Only the red/silver line stays pinned. The logo and title are hidden by script (see below). */
-#line { position: sticky; top: 0; z-index: 10; height: 3px; background: #8F1A26; box-shadow: 0 1px 0 #C4CAD2; }
+#line { position: sticky; top: 0; z-index: 10; height: 4px; background: #8F1A26; }
+#line:after { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 8px; background: #181A1C linear-gradient(90deg, #AEB4BD 1px, transparent 1px) 0 0 / 8px 4px repeat-x; }
+#line:before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 8px; z-index: 1; background: linear-gradient(90deg, #AEB4BD 1px, transparent 1px) 0 0 / 40px 8px repeat-x; }
 
 .card { background: #3E4349; border-color: #636972; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
 .res { border-left-color: #FFFFFF; }
@@ -72,6 +74,9 @@ h1 { color: #FFFFFF; }
 .lt, .lb { fill: #2C2F34; }
 .lr { fill: #7A2630; }
 .ls { fill: #B4BAC3; }
+#pvwrap { margin: 2px -16px -16px -16px; }
+.pvcap { font-size: 12px; color: #B3B9C2; text-align: center; padding: 4px 16px 0 16px; }
+.pvcap.bad { color: #FF9AA3; }
 </style>
 <script type="text/javascript">
 // Plain ES3-style JavaScript so it runs in old browsers (IE6+) up to modern ones.
@@ -106,6 +111,7 @@ function setMode(m) {
   mode = m;
   setOn("modeFull", m === "included");
   setOn("modeHalf", m === "half");
+  drawPreview();
 }
 
 function setDepthMode(m) {
@@ -115,6 +121,7 @@ function setDepthMode(m) {
   document.getElementById("fieldsHB").style.display = (m === "hb") ? "" : "none";
   document.getElementById("fieldDepth").style.display = (m === "direct") ? "" : "none";
   document.getElementById("hbNote").style.display = (m === "hb") ? "" : "none";
+  drawPreview();
 }
 
 function setUnit(u) {
@@ -126,13 +133,87 @@ function setUnit(u) {
   for (i = 0; i < labels.length; i++) {
     if (labels[i].className === "u") { labels[i].innerHTML = unitLabel(); }
   }
+  drawPreview();
 }
 
 function focusOn(el)  { el.parentNode.className = "ig f"; }
 function focusOff(el) { el.parentNode.className = "ig"; }
 function enterKey(e) {
+  drawPreview();
   e = e || window.event;
   if (e && e.keyCode === 13) { calculate(); }
+}
+
+// ---- Live tool drawing (tip up, 3 mm shank, fades off the bottom) ----
+var SHANK_MM = 3;
+
+function arrowPoly(x, y, dx, dy, col) {
+  var s = 6, nx = -dy, ny = dx, bx = x - dx * s, by = y - dy * s;
+  return '<polygon points="' + x + "," + y + " " + (bx + nx * 2.6) + "," + (by + ny * 2.6) + " " + (bx - nx * 2.6) + "," + (by - ny * 2.6) + '" fill="' + col + '"/>';
+}
+function dimH(x1, x2, y, col) {
+  if (x2 - x1 >= 30) {
+    return '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="' + col + '" stroke-width="1.3"/>' + arrowPoly(x1, y, -1, 0, col) + arrowPoly(x2, y, 1, 0, col);
+  }
+  return '<line x1="' + (x1 - 14) + '" y1="' + y + '" x2="' + (x2 + 14) + '" y2="' + y + '" stroke="' + col + '" stroke-width="1.3"/>' + arrowPoly(x1, y, 1, 0, col) + arrowPoly(x2, y, -1, 0, col);
+}
+function ln(x1, y1, x2, y2, col, extra) {
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1" ' + (extra || "") + "/>";
+}
+function txt(x, y, s, col, anchor, extra) {
+  return '<text x="' + x + '" y="' + y + '" fill="' + col + '" font-size="12" font-family="Segoe UI,Roboto,Arial,sans-serif" text-anchor="' + (anchor || "middle") + '" ' + (extra || "") + ">" + s + "</text>";
+}
+function f1(n) { return Math.round(n * 10) / 10; }
+
+function drawPreview() {
+  var el = document.getElementById("pv"), cap = document.getElementById("pvcap");
+  if (!el) { return; }
+  var um = (unitKey === "um"), places = um ? 2 : 4, u = unitLabel();
+  var Sh = um ? SHANK_MM * 1000 : SHANK_MM;
+  var angle = readNum("angle"), width = readNum("width"), depth;
+  if (depthMode === "hb") { depth = readNum("dh") - readNum("bt"); } else { depth = readNum("cd"); }
+  var half = (mode === "included") ? angle / 2 : angle;
+  var state = "ok", note = "";
+  if (isNaN(angle) || isNaN(width) || isNaN(depth) || angle <= 0 || width <= 0 || depth <= 0 || half >= 90) { state = "ghost"; }
+  if (state === "ghost") {
+    if (isNaN(angle) || angle <= 0 || ((mode === "included") ? angle / 2 : angle) >= 90) { angle = 30; }
+    half = (mode === "included") ? angle / 2 : angle;
+    width = um ? 1000 : 1; depth = um ? 800 : 0.8;
+  }
+  var t = Math.tan(half * Math.PI / 180), growth = 2 * depth * t, tip = width - growth;
+  if (state === "ghost" && tip < 0) { width = growth + 0.25 * depth; tip = width - growth; }
+  if (state === "ok" && tip < 0) { state = "bad"; tip = 0; note = "Not possible: a sharp tool at this angle already cuts " + round(growth, places) + " " + u + " wide at this depth."; }
+  if (state === "ok" && tip >= Sh) { state = "wide"; note = "The tip would be wider than the " + SHANK_MM + " mm shank."; }
+  if (state === "wide") { tip = Sh * 0.6; }   // draw a stand-in so the figure stays readable
+  var ghost = (state === "ghost" || state === "wide");
+  var L = (Sh - tip) / (2 * t);                // length of the cone, from the tip to the shank
+  var s = Math.min(130 / Sh, 250 / L);
+  var Tp = tip * s, Shp = Sh * s, Lp = L * s;
+  var cx = 180, tipY = 40, J = tipY + Lp, H = J + 72;
+  var xtl = cx - Tp / 2, xtr = cx + Tp / 2, xsl = cx - Shp / 2, xsr = cx + Shp / 2;
+  var tipc = (state === "bad") ? "#FF7F8A" : "#FF9AA3", labc = "#E3E7EC", muted = "#9AA1AB";
+  var ts = ghost ? "T" : "T " + round(tip, places) + " " + u;
+  var o = '<svg viewBox="0 0 360 ' + H + '" width="100%" style="display:block">';
+  o += '<defs><linearGradient id="gm" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9AA1AB"/><stop offset="0.5" stop-color="#E3E7EC"/><stop offset="1" stop-color="#9AA1AB"/></linearGradient>';
+  o += '<linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1F2124" stop-opacity="0"/><stop offset="1" stop-color="#1F2124" stop-opacity="1"/></linearGradient></defs>';
+  if (ghost) { o += '<g opacity="0.45">'; }
+  var body = (state === "bad") ? "#B8505C" : "url(#gm)";
+  o += '<rect x="' + f1(xsl) + '" y="' + J + '" width="' + f1(Shp) + '" height="' + (H - J) + '" fill="' + body + '"/>';
+  o += '<polygon points="' + f1(xtl) + "," + f1(tipY) + " " + f1(xtr) + "," + f1(tipY) + " " + f1(xsr) + "," + J + " " + f1(xsl) + "," + J + '" fill="' + body + '"/>';
+  o += ln(f1(xsl), J, f1(xsr), J, "#181A1C", 'stroke-opacity="0.55"');
+  // T, the answer
+  o += ln(f1(xtl), f1(tipY - 3), f1(xtl), f1(tipY - 22), "#8D939C") + ln(f1(xtr), f1(tipY - 3), f1(xtr), f1(tipY - 22), "#8D939C");
+  o += dimH(f1(xtl), f1(xtr), f1(tipY - 15), tipc) + txt(cx, f1(tipY - 28), ts, tipc, "middle", 'font-weight="700"');
+  // angle and shank size
+  o += txt(f1(cx + (Tp + Shp) / 4 + 16), f1((tipY + J) / 2 + 4), round(angle, 2) + "&deg; " + (mode === "included" ? "full" : "half"), labc, "start");
+  o += txt(f1(xsr + 8), J + 26, "&Oslash;" + SHANK_MM + " mm shank", muted, "start", 'font-size="11"');
+  if (ghost) { o += "</g>"; }
+  o += '<rect x="0" y="' + (J + 14) + '" width="360" height="' + (H - J - 14) + '" fill="url(#gf)"/>';
+  o += "</svg>";
+  el.innerHTML = o;
+  cap.innerHTML = note;
+  cap.className = "pvcap" + (note ? " bad" : "");
+  cap.style.display = note ? "block" : "none";
 }
 
 function showError(html) {
@@ -236,7 +317,7 @@ function calculate() {
     <div class="field">
       <span class="lab">Tool Angle</span>
       <table class="row"><tr>
-        <td><div class="ig"><span class="u d">&deg;</span><input type="text" id="angle" value="30" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div></td>
+        <td><div class="ig"><span class="u d">&deg;</span><input type="text" id="angle" value="30" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div></td>
         <td class="r"><div class="seg"><span id="modeFull" class="on" onclick="setMode('included');">Full</span><span id="modeHalf" onclick="setMode('half');">Half</span></div></td>
       </tr></table>
     </div>
@@ -249,12 +330,12 @@ function calculate() {
     <div id="fieldsHB" style="display:none">
     <div class="field">
       <span class="lab">Die Height</span>
-      <div class="ig"><span class="u">&micro;m</span><input type="text" id="dh" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="dh" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
     </div>
 
     <div class="field">
       <span class="lab">Base Thickness</span>
-      <div class="ig"><span class="u">&micro;m</span><input type="text" id="bt" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="bt" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
     </div>
 
     </div>
@@ -262,13 +343,13 @@ function calculate() {
     <div id="fieldDepth">
       <div class="field">
         <span class="lab">Depth of Cut</span>
-        <div class="ig"><span class="u">&micro;m</span><input type="text" id="cd" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+        <div class="ig"><span class="u">&micro;m</span><input type="text" id="cd" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
       </div>
     </div>
 
     <div class="field">
       <span class="lab">Top Width of Cut</span>
-      <div class="ig"><span class="u">&micro;m</span><input type="text" id="width" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);"></div>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="width" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
     </div>
 
     <input class="btn" type="button" value="Calculate" onclick="calculate();">
@@ -280,6 +361,7 @@ function calculate() {
     <span id="hbNote" style="display:none">Cut Depth = Die Height &minus; Base Thickness<br></span>
     Full = full V angle, Half = centerline to one side.
   </div>
+  <div id="pvwrap"><div id="pvcap" class="pvcap"></div><div id="pv"></div></div>
 </div>
 <script type="text/javascript">
 // Header behaviour: scrolling down past the title hides it completely. Scrolling back up stops once with
@@ -324,6 +406,9 @@ function calculate() {
   window.addEventListener("touchcancel", function () { touching = false; later(); }, false);
 })();
 
+</script>
+<script type="text/javascript">drawPreview();</script>
+<script type="text/javascript">
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js");
