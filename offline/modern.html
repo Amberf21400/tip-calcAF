@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool Tip Calculator</title>
+<meta name="theme-color" content="#181A1C">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style type="text/css">
+/* DESKTOP SIZE: change this one number. 1 = full size, 0.75 = three quarters, 0.67 = two thirds. Phones ignore it. */
+:root { --desktop-scale: 0.75; }
+
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #1F2124; color: #E4E7EB; }
+
+#top { background: #181A1C; padding: 14px 16px; }
+#top .in { max-width: 480px; margin: 0 auto; }
+#top svg { width: 36px; height: 36px; vertical-align: middle; margin-right: 12px; }
+h1 { display: inline; margin: 0; font-size: 20px; font-weight: 600; color: #F2F4F7; vertical-align: middle; }
+
+#wrap { max-width: 480px; margin: 0 auto; padding: 16px; box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; }  /* always tall enough to scroll the title away */
+.card { background: #2A2D31; border: 1px solid #3C4046; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+
+.lab { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9AA1AB; margin-bottom: 6px; }
+.field { margin-bottom: 16px; }
+
+.ig { border: 1px solid #4B5057; border-radius: 10px; background: #1F2124; padding: 0 12px; overflow: hidden; }
+.ig.f { border-color: #8F1A26; box-shadow: 0 0 0 3px rgba(143, 26, 38, 0.35); }
+.ig .u { float: right; line-height: 46px; color: #9AA1AB; font-size: 14px; }
+.ig input { border: 0; outline: none; width: 70%; font-size: 18px; padding: 11px 0; background: transparent; color: #F2F4F7; font-family: inherit; }
+
+table.row { border-collapse: separate; border-spacing: 0; width: 100%; }
+table.row td { padding: 0; vertical-align: middle; }
+table.row td.r { text-align: right; padding-left: 10px; width: 1%; white-space: nowrap; }
+
+.seg { display: inline-block; border: 1px solid #4B5057; border-radius: 10px; overflow: hidden; background: #1F2124; white-space: nowrap; }
+.seg span { display: inline-block; padding: 0 16px; line-height: 46px; font-size: 14px; font-weight: 600; color: #C3C9D1; cursor: pointer; }
+.seg span.on { background: #8F1A26; color: #FFFFFF; }
+
+.btn { display: block; width: 100%; border: 0; border-radius: 12px; background: #8F1A26; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700; padding: 14px; cursor: pointer; }
+.btn:active { background: #70131D; }
+
+.res { background: #181A1C; color: #E4E7EB; border: 1px solid #3C4046; border-left: 4px solid #8F1A26; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+.res .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #E5707B; }
+.res .big { font-size: 38px; font-weight: 700; color: #F2F4F7; line-height: 1.2; margin-top: 4px; }
+.res .bu { font-size: 18px; font-weight: 600; color: #B8BEC7; }
+.res .sub { font-size: 13px; color: #A9B0BA; margin-top: 10px; line-height: 1.55; }
+.res.idle { color: #A9B0BA; font-size: 15px; }
+.res.err { background: #361A1E; color: #F2B6BC; border: 1px solid #7A222C; border-left: 4px solid #8F1A26; font-size: 15px; line-height: 1.5; }
+.res.err .lbl { color: #EE8690; margin-bottom: 4px; }
+
+.note { font-size: 12px; color: #8D939C; line-height: 1.6; padding: 0 4px 2px 4px; }
+
+/* silver text, medium-gray card, white result accent */
+h1 { color: #FFFFFF; }
+.lab { color: #D0D5DC; }
+.ig .u { color: #C4CAD2; }
+.ig input { color: #FFFFFF; }
+.seg span { color: #E3E7EC; }
+.seg span.on { color: #FFFFFF; }
+.res .lbl { color: #D5D9DF; }
+.res .big { color: #FFFFFF; }
+.res .bu { color: #D5D9DF; }
+.res .sub { color: #CBD1D9; }
+.res.idle { color: #CBD1D9; }
+.note { color: #B3B9C2; }
+/* Only the red/silver line stays pinned. The logo and title are hidden by script (see below). */
+#line { position: sticky; top: 0; z-index: 10; height: 4px; background: #8F1A26; }
+#line:after { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 8px; background: #181A1C linear-gradient(90deg, #AEB4BD 1px, transparent 1px) 0 0 / 8px 4px repeat-x; }
+#line:before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 8px; z-index: 1; background: linear-gradient(90deg, #AEB4BD 1px, transparent 1px) 0 0 / 40px 8px repeat-x; }
+
+.card { background: #3E4349; border-color: #636972; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+.res { border-left-color: #FFFFFF; }
+.res.err { border-left-color: #8F1A26; }
+.lt, .lb { fill: #2C2F34; }
+.lr { fill: #7A2630; }
+.ls { fill: #B4BAC3; }
+#side { display: flex; flex-direction: column; flex: 1 1 auto; }
+#pvwrap { margin: 2px -16px -16px -16px; }
+.pvcap { font-size: 12px; color: #B3B9C2; text-align: center; padding: 4px 16px 0 16px; }
+.pvcap.bad { color: #FF9AA3; }
+
+/* wide screens: calculator on the left, result and tool drawing on the right */
+@media (min-width: 860px), (min-width: 600px) and (pointer: fine) {
+  #top .in { max-width: 940px; }
+  #wrap { max-width: 940px; flex-direction: row; align-items: flex-start; }
+  #wrap > .card { flex: 0 0 420px; width: 420px; box-sizing: border-box; }
+  #side { margin-left: 20px; min-width: 0; }
+  #pvwrap { margin: 2px auto 0 auto; max-width: 400px; width: 100%; }
+}
+
+/* desktop (mouse) screens: scale everything down by a third */
+@media (min-width: 600px) and (pointer: fine) {
+  html { zoom: var(--desktop-scale); }
+}
+</style>
+<script type="text/javascript">
+// Plain ES3-style JavaScript so it runs in old browsers (IE6+) up to modern ones.
+
+var mode = "included";   // "included" = full V angle, "half" = half angle
+var depthMode = "direct"; // "direct" = Depth of Cut, "hb" = Die Height - Base Thickness
+var unitKey = "um";      // "um" or "mm"
+
+function readNum(id) {
+  var s = document.getElementById(id).value;
+  s = s.replace(/,/g, ".");          // allow decimal comma
+  s = s.replace(/^\s+|\s+$/g, "");   // trim
+  if (s === "") { return NaN; }
+  return parseFloat(s);
+}
+
+function round(x, places) {
+  var f = Math.pow(10, places);
+  return Math.round(x * f) / f;
+}
+
+function unitLabel() {
+  if (unitKey === "um") { return "&micro;m"; }
+  return "mm";
+}
+
+function setOn(id, on) {
+  document.getElementById(id).className = on ? "on" : "";
+}
+
+function setMode(m) {
+  mode = m;
+  setOn("modeFull", m === "included");
+  setOn("modeHalf", m === "half");
+  drawPreview();
+}
+
+function setDepthMode(m) {
+  depthMode = m;
+  setOn("depHB", m === "hb");
+  setOn("depDirect", m === "direct");
+  document.getElementById("fieldsHB").style.display = (m === "hb") ? "" : "none";
+  document.getElementById("fieldDepth").style.display = (m === "direct") ? "" : "none";
+  document.getElementById("hbNote").style.display = (m === "hb") ? "" : "none";
+  drawPreview();
+}
+
+function setUnit(u) {
+  unitKey = u;
+  setOn("unitMm", u === "mm");
+  setOn("unitUm", u === "um");
+  var labels = document.getElementsByTagName("span");
+  var i;
+  for (i = 0; i < labels.length; i++) {
+    if (labels[i].className === "u") { labels[i].innerHTML = unitLabel(); }
+  }
+  drawPreview();
+}
+
+function focusOn(el)  { el.parentNode.className = "ig f"; }
+function focusOff(el) { el.parentNode.className = "ig"; }
+function enterKey(e) {
+  drawPreview();
+  e = e || window.event;
+  if (e && e.keyCode === 13) { calculate(); }
+}
+
+// ---- Live tool drawing (tip up, 3 mm shank, fades off the bottom) ----
+var SHANK_MM = 3;
+
+function arrowPoly(x, y, dx, dy, col) {
+  var s = 6, nx = -dy, ny = dx, bx = x - dx * s, by = y - dy * s;
+  return '<polygon points="' + x + "," + y + " " + (bx + nx * 2.6) + "," + (by + ny * 2.6) + " " + (bx - nx * 2.6) + "," + (by - ny * 2.6) + '" fill="' + col + '"/>';
+}
+function dimH(x1, x2, y, col) {
+  if (x2 - x1 >= 30) {
+    return '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="' + col + '" stroke-width="1.3"/>' + arrowPoly(x1, y, -1, 0, col) + arrowPoly(x2, y, 1, 0, col);
+  }
+  return '<line x1="' + (x1 - 14) + '" y1="' + y + '" x2="' + (x2 + 14) + '" y2="' + y + '" stroke="' + col + '" stroke-width="1.3"/>' + arrowPoly(x1, y, 1, 0, col) + arrowPoly(x2, y, -1, 0, col);
+}
+function ln(x1, y1, x2, y2, col, extra) {
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1" ' + (extra || "") + "/>";
+}
+function txt(x, y, s, col, anchor, extra) {
+  return '<text x="' + x + '" y="' + y + '" fill="' + col + '" font-size="12" font-family="Segoe UI,Roboto,Arial,sans-serif" text-anchor="' + (anchor || "middle") + '" ' + (extra || "") + ">" + s + "</text>";
+}
+function f1(n) { return Math.round(n * 10) / 10; }
+
+function drawPreview() {
+  var el = document.getElementById("pv"), cap = document.getElementById("pvcap");
+  if (!el) { return; }
+  var um = (unitKey === "um"), places = um ? 2 : 4, u = unitLabel();
+  var Sh = um ? SHANK_MM * 1000 : SHANK_MM;
+  var angle = readNum("angle"), width = readNum("width"), depth;
+  if (depthMode === "hb") { depth = readNum("dh") - readNum("bt"); } else { depth = readNum("cd"); }
+  var half = (mode === "included") ? angle / 2 : angle;
+  var state = "ok", note = "";
+  if (isNaN(angle) || isNaN(width) || isNaN(depth) || angle <= 0 || width <= 0 || depth <= 0 || half >= 90) { state = "ghost"; }
+  if (state === "ghost") {
+    if (isNaN(angle) || angle <= 0 || ((mode === "included") ? angle / 2 : angle) >= 90) { angle = 30; }
+    half = (mode === "included") ? angle / 2 : angle;
+    width = um ? 1000 : 1; depth = um ? 800 : 0.8;
+  }
+  var t = Math.tan(half * Math.PI / 180), growth = 2 * depth * t, tip = width - growth;
+  if (state === "ghost" && tip < 0) { width = growth + 0.25 * depth; tip = width - growth; }
+  if (state === "ok" && tip < 0) { state = "bad"; tip = 0; note = "Not possible: a sharp tool at this angle already cuts " + round(growth, places) + " " + u + " wide at this depth."; }
+  if (state === "ok" && tip >= Sh) { state = "wide"; note = "The tip would be wider than the " + SHANK_MM + " mm shank."; }
+  if (state === "wide") { tip = Sh * 0.6; }   // draw a stand-in so the figure stays readable
+  var ghost = (state === "ghost" || state === "wide");
+  var L = (Sh - tip) / (2 * t);                // length of the cone, from the tip to the shank
+  var s = Math.min(130 / Sh, 250 / L);
+  var Tp = tip * s, Shp = Sh * s, Lp = L * s;
+  var cx = 180, tipY = 40, J = tipY + Lp, H = J + 72;
+  var xtl = cx - Tp / 2, xtr = cx + Tp / 2, xsl = cx - Shp / 2, xsr = cx + Shp / 2;
+  var tipc = (state === "bad") ? "#FF7F8A" : "#FF9AA3", labc = "#E3E7EC", muted = "#9AA1AB";
+  var ts = ghost ? "T" : "T " + round(tip, places) + " " + u;
+  var o = '<svg viewBox="0 0 360 ' + H + '" width="100%" style="display:block">';
+  o += '<defs><linearGradient id="gm" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#9AA1AB"/><stop offset="0.5" stop-color="#E3E7EC"/><stop offset="1" stop-color="#9AA1AB"/></linearGradient>';
+  o += '<linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1F2124" stop-opacity="0"/><stop offset="1" stop-color="#1F2124" stop-opacity="1"/></linearGradient></defs>';
+  if (ghost) { o += '<g opacity="0.45">'; }
+  var body = (state === "bad") ? "#B8505C" : "url(#gm)";
+  o += '<rect x="' + f1(xsl) + '" y="' + J + '" width="' + f1(Shp) + '" height="' + (H - J) + '" fill="' + body + '"/>';
+  o += '<polygon points="' + f1(xtl) + "," + f1(tipY) + " " + f1(xtr) + "," + f1(tipY) + " " + f1(xsr) + "," + J + " " + f1(xsl) + "," + J + '" fill="' + ((state === "bad") ? body : "#9AA1AB") + '"/>';
+  o += ln(f1(xsl), J, f1(xsr), J, "#181A1C", 'stroke-opacity="0.55"');
+  // T, the answer
+  o += ln(f1(xtl), f1(tipY - 3), f1(xtl), f1(tipY - 22), "#8D939C") + ln(f1(xtr), f1(tipY - 3), f1(xtr), f1(tipY - 22), "#8D939C");
+  o += dimH(f1(xtl), f1(xtr), f1(tipY - 15), tipc) + txt(cx, f1(tipY - 28), ts, tipc, "middle", 'font-weight="700"');
+  // angle and shank size
+  o += txt(f1(cx + (Tp + Shp) / 4 + 16), f1((tipY + J) / 2 + 4), round(angle, 2) + "&deg; " + (mode === "included" ? "full" : "half"), labc, "start");
+  if (ghost) { o += "</g>"; }
+  o += '<rect x="0" y="' + (J + 14) + '" width="360" height="' + (H - J - 14) + '" fill="url(#gf)"/>';
+  o += "</svg>";
+  el.innerHTML = o;
+  cap.innerHTML = note;
+  cap.className = "pvcap" + (note ? " bad" : "");
+  cap.style.display = note ? "block" : "none";
+}
+
+function showError(html) {
+  var out = document.getElementById("result");
+  out.className = "res err";
+  out.innerHTML = html;
+  jumpToResult();
+}
+
+// Bring the result card (and the tool drawing under it) into view, just below the pinned line.
+function jumpToResult() {
+  setTimeout(function () {
+    var out = document.getElementById("result");
+    if (out.getBoundingClientRect().left > 100) { return; }   // side by side with the calculator: already in view
+    var line = document.getElementById("line");
+    var hdr = document.getElementById("top");
+    var y = out.getBoundingClientRect().top + (window.pageYOffset || 0) - line.offsetHeight - 24;
+    if (y < hdr.offsetHeight) { y = hdr.offsetHeight; }   // never land with the title half-visible
+    try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+  }, 60);
+}
+
+function calculate() {
+  var out = document.getElementById("result");
+  var angle = readNum("angle");
+  var width = readNum("width");
+  var unit = unitLabel();
+  var places = (unitKey === "um") ? 2 : 4;
+  var depth, dh, bt, depthLabel;
+
+  if (isNaN(angle) || isNaN(width)) {
+    showError("Please enter a number in every box.");
+    return;
+  }
+  if (angle <= 0 || width <= 0) {
+    showError("Tool Angle and Top Width must be greater than zero.");
+    return;
+  }
+
+  if (depthMode === "hb") {
+    dh = readNum("dh");
+    bt = readNum("bt");
+    if (isNaN(dh) || isNaN(bt)) {
+      showError("Please enter a number in every box.");
+      return;
+    }
+    if (dh <= 0 || bt < 0) {
+      showError("Die Height must be greater than zero, and Base Thickness can't be negative.");
+      return;
+    }
+    depth = dh - bt;
+    if (depth <= 0) {
+      showError("Die Height (" + round(dh, places) + " " + unit + ") must be greater than Base Thickness (" +
+        round(bt, places) + " " + unit + "), otherwise there is no cut depth.");
+      return;
+    }
+    depthLabel = "Cut Depth (Die Height &minus; Base Thickness)";
+  } else {
+    depth = readNum("cd");
+    if (isNaN(depth)) {
+      showError("Please enter a number in every box.");
+      return;
+    }
+    if (depth <= 0) {
+      showError("Depth of Cut must be greater than zero.");
+      return;
+    }
+    depthLabel = "Cut Depth";
+  }
+
+  // Convert to half-angle (angle between tool centerline and one flank)
+  var half;
+  if (mode === "included") { half = angle / 2; } else { half = angle; }
+
+  if (half >= 90) {
+    showError("Angle is too large. A full angle must be under 180&deg; (half angle under 90&deg;).");
+    return;
+  }
+
+  var rad = half * Math.PI / 180;
+  var growth = 2 * depth * Math.tan(rad);   // width added by the flanks over the cut depth
+  var tip = width - growth;                  // required flat width at the tip
+
+  if (tip < 0) {
+    showError("<div class='lbl'>Not possible with this tool</div>" +
+      "At a cut depth of " + round(depth, places) + " " + unit +
+      ", a perfectly sharp tool of this angle already cuts " + round(growth, places) + " " + unit +
+      " wide at the top, which is wider than your " + round(width, places) + " " + unit + " target.<br>" +
+      "Use a narrower angle, a shallower cut (taller base), or a wider top width.");
+    return;
+  }
+
+  out.className = "res";
+  out.innerHTML = "<div class='lbl'>Tip width needed</div>" +
+    "<div class='big'>" + round(tip, places) + " <span class='bu'>" + unit + "</span></div>" +
+    (tip === 0 ? "<div class='sub'>A perfectly sharp point.</div>" : "") +
+    "<div class='sub'>" + depthLabel + ": " + round(depth, places) + " " + unit +
+    "<br>Width gained from the flanks: " + round(growth, places) + " " + unit + "</div>";
+  jumpToResult();
+}
+</script>
+</head>
+<body>
+<div id="top"><div class="in">
+  <svg viewBox="0 0 512 512" width="36" height="36"><rect width="512" height="512" rx="96" class="lt"/><polygon points="40,292 472,292 472,468 40,468" class="lr"/><polygon points="160,292 352,292 326,376 186,376" class="lb"/><polygon points="100,40 412,40 316,360 196,360" class="ls"/><polygon points="191,384 201,384 201,444 191,444" class="lb"/><polygon points="311,384 321,384 321,444 311,444" class="lb"/><polygon points="214,419 298,419 298,429 214,429" class="lb"/><polygon points="196,424 232,404 232,444" class="lb"/><polygon points="316,424 280,404 280,444" class="lb"/></svg><h1>Tool Tip Calculator</h1>
+</div></div>
+<div id="line"></div>
+
+<div id="wrap">
+  <div class="card">
+    <div class="field">
+      <span class="lab">Units</span>
+      <div class="seg"><span id="unitUm" class="on" onclick="setUnit('um');">&micro;m (microns)</span><span id="unitMm" onclick="setUnit('mm');">mm</span></div>
+    </div>
+
+    <div class="field">
+      <span class="lab">Tool Angle</span>
+      <table class="row"><tr>
+        <td><div class="ig"><span class="u d">&deg;</span><input type="text" id="angle" value="30" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div></td>
+        <td class="r"><div class="seg"><span id="modeFull" class="on" onclick="setMode('included');">Full</span><span id="modeHalf" onclick="setMode('half');">Half</span></div></td>
+      </tr></table>
+    </div>
+
+    <div class="field">
+      <span class="lab">Cut Depth</span>
+      <div class="seg"><span id="depDirect" class="on" onclick="setDepthMode('direct');">Depth of Cut</span><span id="depHB" onclick="setDepthMode('hb');">Height / Base</span></div>
+    </div>
+
+    <div id="fieldsHB" style="display:none">
+    <div class="field">
+      <span class="lab">Die Height</span>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="dh" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
+    </div>
+
+    <div class="field">
+      <span class="lab">Base Thickness</span>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="bt" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
+    </div>
+
+    </div>
+
+    <div id="fieldDepth">
+      <div class="field">
+        <span class="lab">Depth of Cut</span>
+        <div class="ig"><span class="u">&micro;m</span><input type="text" id="cd" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lab">Top Width of Cut</span>
+      <div class="ig"><span class="u">&micro;m</span><input type="text" id="width" value="" inputmode="decimal" onfocus="focusOn(this);" onblur="focusOff(this);" onkeyup="enterKey(event);" oninput="drawPreview();"></div>
+    </div>
+
+    <input class="btn" type="button" value="Calculate" onclick="calculate();">
+  </div>
+
+  <div id="side">
+  <div id="result" class="res idle">Enter your values and tap Calculate.</div>
+
+  <div class="note">
+    <span id="hbNote" style="display:none">Cut Depth = Die Height &minus; Base Thickness<br></span>
+    Full = full V angle, Half = centerline to one side.
+  </div>
+  <div id="pvwrap"><div id="pvcap" class="pvcap"></div><div id="pv"></div></div>
+  </div>
+</div>
+<script type="text/javascript">
+// Header behaviour: scrolling down past the title hides it completely. Scrolling back up stops once with
+// the title still hidden; the title only returns on a second, separate swipe up.
+(function () {
+  var hdr = document.getElementById("top");
+  var rest = window.pageYOffset || 0;   // last settled scroll position
+  var touching = false;
+  var timer = null;
+
+  function go(y) {
+    try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+  }
+
+  function settle() {
+    if (touching) { return; }
+    var h = hdr.offsetHeight, y = window.pageYOffset || 0, target = y;
+    if (y > 0 && y < h) {
+      if (rest < 1) { target = (y > 6) ? h : 0; }            // started at the top: even a small swipe down hides
+      else { target = (y < h - 28) ? 0 : h; }                // started hidden: needs a deliberate swipe up to show
+      go(target);
+    }
+    rest = target;
+  }
+
+  function later() {
+    if (timer) { clearTimeout(timer); }
+    timer = setTimeout(settle, 120);
+  }
+
+  window.addEventListener("scroll", function () {
+    var h = hdr.offsetHeight, y = window.pageYOffset || 0;
+    if (rest > h + 1 && y < h - 1) {      // a fling carried us past the hidden position: stop there
+      window.scrollTo(0, h);
+      rest = h;
+      return;
+    }
+    later();
+  }, false);
+  window.addEventListener("touchstart", function () { touching = true; }, false);
+  window.addEventListener("touchend", function () { touching = false; later(); }, false);
+  window.addEventListener("touchcancel", function () { touching = false; later(); }, false);
+})();
+
+</script>
+<script type="text/javascript">drawPreview();</script>
+</body>
+</html>

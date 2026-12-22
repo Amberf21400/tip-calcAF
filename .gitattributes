@@ -1,0 +1,6 @@
+# Windows scripts must keep their CRLF line endings exactly as stored
+*.vbs -text
+*.hta -text
+*.ini -text
+offline/README.txt -text
+*.ico binary

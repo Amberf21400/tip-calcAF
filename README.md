@@ -1,1 +1,20 @@
-V-Tool Tip Width Calculator. Static web app; open index.html or use the GitHub Pages URL and install it from Chrome.
+# Tool Tip Calculator
+
+Takes a V-tool angle, a cut depth and the top width of the cut, and returns the flat tip width the tool needs.
+
+    tip = top width - 2 x cut depth x tan(half angle)
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `index.html` | The calculator. This is the live page (GitHub Pages) and the source for everything else. |
+| `manifest.webmanifest`, `sw.js`, `icon-*.png` | Make it installable on Android and usable offline. |
+| `offline/` | The package for PCs without internet, copied to a shared network folder. See `offline/README.txt`. |
+| `build-offline.py` | Regenerates `offline/modern.html` from `index.html`. Run it after changing `index.html`. |
+
+## Changing things
+
+- Desktop size: the `--desktop-scale` number at the top of the CSS in `index.html` (1 = full size).
+- After any change to `index.html`, run `python3 build-offline.py` and commit both files.
+- `offline/classic.hta` is the separate plain version for Windows XP and has its own copy of the calculator logic. Change the math in both places.
