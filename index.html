@@ -17,7 +17,7 @@ body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; bac
 #top svg { width: 36px; height: 36px; vertical-align: middle; margin-right: 12px; }
 h1 { display: inline; margin: 0; font-size: 20px; font-weight: 600; color: #F2F4F7; vertical-align: middle; }
 
-#wrap { max-width: 480px; margin: 0 auto; padding: 16px; }
+#wrap { max-width: 480px; margin: 0 auto; padding: 16px; box-sizing: border-box; min-height: 100vh; }  /* always tall enough to scroll the title away */
 .card { background: #2A2D31; border: 1px solid #3C4046; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
 
 .lab { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9AA1AB; margin-bottom: 6px; }
@@ -298,8 +298,8 @@ function calculate() {
     if (touching) { return; }
     var h = hdr.offsetHeight, y = window.pageYOffset || 0, target = y;
     if (y > 0 && y < h) {
-      if (rest < 1) { target = (y > 12) ? h : 0; }           // started at the top: any real swipe down hides
-      else { target = (y < h - 12) ? 0 : h; }                // started hidden: a real swipe up shows
+      if (rest < 1) { target = (y > 6) ? h : 0; }            // started at the top: even a small swipe down hides
+      else { target = (y < h - 28) ? 0 : h; }                // started hidden: needs a deliberate swipe up to show
       go(target);
     }
     rest = target;
